@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Mimi English Quest</title>
+<style>
+:root {
+  --bg: #FFF8F0;
+  --surface: #FFFFFF;
+  --primary: #7C3AED;
+  --primary-dark: #5B21B6;
+  --primary-light: #EDE9FE;
+  --accent: #FFD93D;
+  --accent-dark: #F59E0B;
+  --success: #10B981;
+  --success-light: #D1FAE5;
+  --warning: #F59E0B;
+  --warning-light: #FEF3C7;
+  --error: #EF4444;
+  --error-light: #FEE2E2;
+  --text-dark: #1F2937;
+  --text-medium: #4B5563;
+  --text-muted: #9CA3AF;
+  --border: #E5E7EB;
+  --shadow: rgba(124, 58, 237, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text-dark);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  max-width: 600px; margin: 0 auto;
+  overflow: hidden;
+}
+
+.screen {
+  flex: 1;
+  display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 20px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes pulse-mic {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+  50% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0 12px; gap: 12px; min-height: 52px;
+}
+.back-btn {
+  background: none; border: none;
+  color: var(--primary);
+  font-size: 17px; font-weight: 700;
+  padding: 8px 12px; border-radius: 12px;
+  cursor: pointer; font-family: inherit;
+}
+.back-btn:active { background: var(--primary-light); }
+.topbar-title {
+  font-size: 19px; font-weight: 900;
+  color: var(--text-dark); text-align: center; flex: 1;
+}
+.topbar-spacer { width: 60px; }
+
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+  min-height: 70px;
+  padding: 14px 22px;
+  border-radius: 22px;
+  border: none;
+  border-bottom: 4px solid;
+  font-size: 21px; font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  box-shadow: 0 4px 12px var(--shadow);
+  font-family: inherit; width: 100%;
+}
+.btn:disabled { opacity: 0.7; cursor: default; }
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+  box-shadow: 0 1px 4px var(--shadow);
+}
+.btn-emoji { font-size: 26px; }
+
+.btn-primary { background: var(--primary); border-bottom-color: var(--primary-dark); color: white; }
+.btn-success { background: var(--success); border-bottom-color: #047857; color: white; }
+.btn-accent  { background: var(--accent); border-bottom-color: var(--accent-dark); color: var(--text-dark); }
+.btn-soft    { background: var(--surface); border-bottom-color: var(--border); color: var(--text-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+.btn-warn    { background: var(--error); border-bottom-color: #991B1B; color: white; }
+.btn-listening { background: var(--error); border-bottom-color: #991B1B; color: white; animation: pulse-mic 1.2s ease-out infinite; }
+
+/* HOME */
+.home-header { text-align: center; padding: 20px 0 12px; }
+.home-title-small { font-size: 22px; color: var(--primary); font-weight: 800; letter-spacing: 1.5px; }
+.home-title-big { font-size: 38px; font-weight: 900; color: var(--text-dark); letter-spacing: 0.5px; margin-top: -4px; }
+.home-mimi { font-size: 60px; margin-top: 6px; animation: pop 1.6s ease infinite; }
+
+.section-label {
+  font-size: 15px; color: var(--text-medium); font-weight: 700;
+  text-align: center; margin: 8px 0 14px;
+}
+
+.profiles { display: flex; gap: 12px; padding: 0 4px; }
+.profile-card {
+  flex: 1; background: var(--surface);
+  border: 3px solid var(--border);
+  border-radius: 22px;
+  padding: 18px 12px; text-align: center;
+  cursor: pointer; position: relative;
+  transition: transform 0.1s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  font-family: inherit;
+}
+.profile-card.active { border-color: var(--primary); background: var(--primary-light); }
+.profile-card:active { transform: scale(0.97); }
+.profile-emoji { font-size: 52px; margin-bottom: 4px; }
+.profile-label { font-size: 17px; font-weight: 800; color: var(--text-dark); }
+.profile-check {
+  position: absolute; top: 8px; right: 8px;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--primary); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 14px;
+}
+
+.home-actions { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 16px; }
+
+.parent-btn {
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: 20px; padding: 14px 18px;
+  position: relative; overflow: hidden;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 14px;
+  font-family: inherit; width: 100%;
+}
+.parent-btn-icon { font-size: 30px; }
+.parent-btn-text { flex: 1; text-align: left; }
+.parent-btn-title { font-size: 16px; font-weight: 800; color: var(--text-dark); }
+.parent-btn-hint { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+.parent-btn-fill {
+  position: absolute; bottom: 0; left: 0; height: 4px;
+  background: var(--primary); width: 0%;
+  transition: width 0.1s linear;
+}
+
+/* CATEGORY GRID (11 cards, 2 columns) */
+.category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 6px 0 16px;
+}
+.category-card {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  border: none;
+  border-bottom: 5px solid rgba(0,0,0,0.12);
+  border-radius: 22px;
+  padding: 16px 10px;
+  min-height: 132px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  font-family: inherit;
+  text-align: center;
+}
+.category-card:active { transform: scale(0.97); }
+.category-card.span2 { grid-column: span 2; }
+.category-icon {
+  width: 64px; height: 64px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.55);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
+  margin-bottom: 8px;
+}
+.category-target { font-size: 20px; font-weight: 900; color: var(--text-dark); line-height: 1.1; }
+.category-fr { font-size: 13px; color: var(--text-medium); font-weight: 600; margin-top: 2px; }
+
+/* PROGRESS DOTS */
+.progress-badge {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 5px; padding: 6px 0;
+}
+.progress-dots { display: flex; gap: 7px; }
+.progress-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--border); background: transparent;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.progress-dot.filled { background: var(--success); border-color: var(--success); }
+.progress-label { font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.progress-count { font-size: 13px; color: var(--text-medium); font-weight: 700; }
+
+/* PROMPT */
+.prompt-card {
+  background: var(--surface);
+  border: 3px solid var(--primary-light);
+  border-radius: 22px;
+  padding: 14px 16px 12px;
+  text-align: center;
+  margin: 10px 0;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  font-family: inherit; width: 100%;
+}
+.prompt-card:active { transform: scale(0.98); }
+.prompt-card.accent { border-color: var(--accent); }
+.prompt-emoji { font-size: 36px; margin-bottom: 2px; }
+.prompt-text { font-size: 22px; font-weight: 800; color: var(--text-dark); }
+.prompt-hint { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* CHOICE GRID (no labels) */
+.choices-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0;
+  min-height: 0;
+}
+.choices-row {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  margin: 8px 0;
+  align-items: stretch;
+}
+.choice-card {
+  background: var(--surface);
+  border: 3px solid var(--border);
+  border-radius: 22px;
+  padding: 12px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  font-family: inherit;
+  min-height: 110px;
+}
+.choices-row .choice-card { flex: 1; }
+.choice-card:active:not(.disabled) { transform: scale(0.97); }
+.choice-card.correct {
+  background: var(--success-light); border-color: var(--success);
+  animation: pop 0.4s ease;
+}
+.choice-card.wrong {
+  background: var(--error-light); border-color: var(--error);
+  animation: shake 0.4s ease;
+}
+.choice-card.disabled { opacity: 0.55; pointer-events: none; }
+.choice-emoji { font-size: 64px; line-height: 1; }
+
+/* REPEAT GAME */
+.repeat-center {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 8px 0;
+  gap: 6px;
+}
+.repeat-emoji-card {
+  width: 200px; height: 200px;
+  border-radius: 32px;
+  background: var(--surface);
+  border: 4px solid var(--primary-light);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px var(--shadow);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.repeat-emoji-card.correct {
+  border-color: var(--success);
+  background: var(--success-light);
+  animation: pop 0.5s ease;
+}
+.repeat-emoji-card.wrong {
+  border-color: var(--warning);
+  background: var(--warning-light);
+}
+.repeat-emoji { font-size: 130px; line-height: 1; }
+.repeat-word { font-size: 38px; font-weight: 900; color: var(--text-dark); margin-top: 16px; letter-spacing: 0.5px; }
+.repeat-translation { font-size: 15px; color: var(--text-muted); font-weight: 600; margin-top: 0; }
+.repeat-status {
+  min-height: 24px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 8px;
+  max-width: 90%;
+  text-align: center;
+}
+.repeat-status.listening { background: var(--error-light); color: var(--error); }
+.repeat-status.success   { background: var(--success-light); color: var(--success); }
+.repeat-status.warn      { background: var(--warning-light); color: var(--accent-dark); }
+
+.actions-stack { display: flex; flex-direction: column; gap: 10px; }
+
+/* MISSION */
+.mission-mimi { text-align: center; padding: 4px 0 0; }
+.mission-mimi-emoji { font-size: 56px; }
+.mission-mimi-label { font-size: 12px; color: var(--text-muted); font-weight: 700; margin-top: -8px; }
+
+/* RESULT */
+.result-center {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 20px 0;
+}
+.result-star { font-size: 100px; margin-bottom: 8px; animation: pop 0.6s ease; }
+.result-title { font-size: 34px; font-weight: 900; color: var(--text-dark); margin-bottom: 16px; }
+.result-card {
+  background: var(--surface); border: 3px solid var(--success);
+  border-radius: 26px; padding: 22px 32px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(16,185,129,0.2);
+}
+.result-number { font-size: 60px; font-weight: 900; color: var(--success); line-height: 1; }
+.result-label { font-size: 16px; color: var(--text-medium); font-weight: 700; }
+.result-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+/* PARENT MODE */
+.parent-profile {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: 20px; padding: 12px 16px;
+  margin-bottom: 14px;
+}
+.parent-profile-emoji { font-size: 44px; }
+.parent-profile-label { font-size: 20px; font-weight: 800; }
+
+.stats-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--surface);
+  border-left: 5px solid var(--primary);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.stat-emoji { font-size: 20px; }
+.stat-value { font-size: 24px; font-weight: 900; color: var(--text-dark); line-height: 1.2; }
+.stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+.section-h { font-size: 15px; font-weight: 800; color: var(--text-medium); margin: 4px 0 10px; }
+.category-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px; border-radius: 14px; margin-bottom: 6px;
+}
+.category-row-emoji { font-size: 28px; }
+.category-row-text { flex: 1; }
+.category-row-name { font-size: 15px; font-weight: 800; }
+.category-row-stats { font-size: 12px; color: var(--text-medium); margin-top: 2px; }
+.category-row-status { font-size: 22px; font-weight: 900; color: var(--success); }
+.category-row-status.empty { color: var(--text-muted); }
+
+.info-card {
+  background: var(--primary-light);
+  border-radius: 14px; padding: 12px;
+  margin-bottom: 16px;
+}
+.info-text { font-size: 12px; color: var(--text-medium); line-height: 1.5; margin: 0 0 6px; }
+.info-text:last-child { margin-bottom: 0; }
+
+/* PRIMER */
+.primer-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 100; padding: 24px; text-align: center;
+}
+.primer-emoji { font-size: 110px; animation: pop 1.5s ease infinite; }
+.primer-title { font-size: 34px; font-weight: 900; color: var(--text-dark); margin: 12px 0 4px; }
+.primer-sub { font-size: 15px; color: var(--text-medium); margin-bottom: 24px; max-width: 320px; line-height: 1.5; }
+
+.silent-warning {
+  background: var(--accent);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text-dark);
+  font-weight: 600;
+  margin-top: 14px;
+  max-width: 320px;
+  line-height: 1.4;
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   DATA — 11 categories, 110 items
+========================================================= */
+const CATEGORIES = [
+  { id:"animals", labelFr:"Les animaux",   labelTarget:"Animals",  emoji:"🐾",  color:"#FCA5A5" },
+  { id:"colors",  labelFr:"Les couleurs",  labelTarget:"Colors",   emoji:"🎨",  color:"#93C5FD" },
+  { id:"food",    labelFr:"La nourriture", labelTarget:"Food",     emoji:"🍎",  color:"#FCD34D" },
+  { id:"numbers", labelFr:"Les nombres",   labelTarget:"Numbers",  emoji:"🔢",  color:"#C4B5FD" },
+  { id:"family",  labelFr:"La famille",    labelTarget:"Family",   emoji:"👨‍👩‍👧", color:"#F9A8D4" },
+  { id:"body",    labelFr:"Le corps",      labelTarget:"Body",     emoji:"🧒",  color:"#FDBA74" },
+  { id:"clothes", labelFr:"Les vêtements", labelTarget:"Clothes",  emoji:"👚",  color:"#A78BFA" },
+  { id:"actions", labelFr:"Les actions",   labelTarget:"Actions",  emoji:"🤸",  color:"#6EE7B7" },
+  { id:"house",   labelFr:"La maison",     labelTarget:"House",    emoji:"🏠",  color:"#FDE68A" },
+  { id:"nature",  labelFr:"La nature",     labelTarget:"Nature",   emoji:"🌳",  color:"#86EFAC" },
+  { id:"toys",    labelFr:"Les jouets",    labelTarget:"Toys",     emoji:"🧸",  color:"#67E8F9" }
+];
+
+const ITEMS = [
+  // Animals
+  { id:"dog",    categoryId:"animals", labelFr:"chien",      labelTarget:"dog",    emoji:"🐶" },
+  { id:"cat",    categoryId:"animals", labelFr:"chat",       labelTarget:"cat",    emoji:"🐱" },
+  { id:"bird",   categoryId:"animals", labelFr:"oiseau",     labelTarget:"bird",   emoji:"🐦" },
+  { id:"fish",   categoryId:"animals", labelFr:"poisson",    labelTarget:"fish",   emoji:"🐟" },
+  { id:"horse",  categoryId:"animals", labelFr:"cheval",     labelTarget:"horse",  emoji:"🐴" },
+  { id:"rabbit", categoryId:"animals", labelFr:"lapin",      labelTarget:"rabbit", emoji:"🐰" },
+  { id:"cow",    categoryId:"animals", labelFr:"vache",      labelTarget:"cow",    emoji:"🐮" },
+  { id:"sheep",  categoryId:"animals", labelFr:"mouton",     labelTarget:"sheep",  emoji:"🐑" },
+  { id:"duck",   categoryId:"animals", labelFr:"canard",     labelTarget:"duck",   emoji:"🦆" },
+  { id:"frog",   categoryId:"animals", labelFr:"grenouille", labelTarget:"frog",   emoji:"🐸" },
+
+  // Colors
+  { id:"red",    categoryId:"colors", labelFr:"rouge",  labelTarget:"red",    emoji:"🔴" },
+  { id:"blue",   categoryId:"colors", labelFr:"bleu",   labelTarget:"blue",   emoji:"🔵" },
+  { id:"green",  categoryId:"colors", labelFr:"vert",   labelTarget:"green",  emoji:"🟢" },
+  { id:"yellow", categoryId:"colors", labelFr:"jaune",  labelTarget:"yellow", emoji:"🟡" },
+  { id:"black",  categoryId:"colors", labelFr:"noir",   labelTarget:"black",  emoji:"⚫" },
+  { id:"white",  categoryId:"colors", labelFr:"blanc",  labelTarget:"white",  emoji:"⚪" },
+  { id:"pink",   categoryId:"colors", labelFr:"rose",   labelTarget:"pink",   emoji:"🌸" },
+  { id:"orange", categoryId:"colors", labelFr:"orange", labelTarget:"orange", emoji:"🟠" },
+  { id:"purple", categoryId:"colors", labelFr:"violet", labelTarget:"purple", emoji:"🟣" },
+  { id:"brown",  categoryId:"colors", labelFr:"marron", labelTarget:"brown",  emoji:"🟤" },
+
+  // Food
+  { id:"apple",  categoryId:"food", labelFr:"pomme",   labelTarget:"apple",  emoji:"🍎" },
+  { id:"banana", categoryId:"food", labelFr:"banane",  labelTarget:"banana", emoji:"🍌" },
+  { id:"bread",  categoryId:"food", labelFr:"pain",    labelTarget:"bread",  emoji:"🍞" },
+  { id:"milk",   categoryId:"food", labelFr:"lait",    labelTarget:"milk",   emoji:"🥛" },
+  { id:"water",  categoryId:"food", labelFr:"eau",     labelTarget:"water",  emoji:"💧" },
+  { id:"cheese", categoryId:"food", labelFr:"fromage", labelTarget:"cheese", emoji:"🧀" },
+  { id:"egg",    categoryId:"food", labelFr:"œuf",     labelTarget:"egg",    emoji:"🥚" },
+  { id:"cake",   categoryId:"food", labelFr:"gâteau",  labelTarget:"cake",   emoji:"🍰" },
+  { id:"carrot", categoryId:"food", labelFr:"carotte", labelTarget:"carrot", emoji:"🥕" },
+  { id:"rice",   categoryId:"food", labelFr:"riz",     labelTarget:"rice",   emoji:"🍚" },
+
+  // Numbers
+  { id:"one",   categoryId:"numbers", labelFr:"un",     labelTarget:"one",   emoji:"1️⃣" },
+  { id:"two",   categoryId:"numbers", labelFr:"deux",   labelTarget:"two",   emoji:"2️⃣" },
+  { id:"three", categoryId:"numbers", labelFr:"trois",  labelTarget:"three", emoji:"3️⃣" },
+  { id:"four",  categoryId:"numbers", labelFr:"quatre", labelTarget:"four",  emoji:"4️⃣" },
+  { id:"five",  categoryId:"numbers", labelFr:"cinq",   labelTarget:"five",  emoji:"5️⃣" },
+  { id:"six",   categoryId:"numbers", labelFr:"six",    labelTarget:"six",   emoji:"6️⃣" },
+  { id:"seven", categoryId:"numbers", labelFr:"sept",   labelTarget:"seven", emoji:"7️⃣" },
+  { id:"eight", categoryId:"numbers", labelFr:"huit",   labelTarget:"eight", emoji:"8️⃣" },
+  { id:"nine",  categoryId:"numbers", labelFr:"neuf",   labelTarget:"nine",  emoji:"9️⃣" },
+  { id:"ten",   categoryId:"numbers", labelFr:"dix",    labelTarget:"ten",   emoji:"🔟" },
+
+  // Family
+  { id:"mom",     categoryId:"family", labelFr:"maman",   labelTarget:"mom",     emoji:"👩" },
+  { id:"dad",     categoryId:"family", labelFr:"papa",    labelTarget:"dad",     emoji:"👨" },
+  { id:"baby",    categoryId:"family", labelFr:"bébé",    labelTarget:"baby",    emoji:"👶" },
+  { id:"boy",     categoryId:"family", labelFr:"garçon",  labelTarget:"boy",     emoji:"👦" },
+  { id:"girl",    categoryId:"family", labelFr:"fille",   labelTarget:"girl",    emoji:"👧" },
+  { id:"brother", categoryId:"family", labelFr:"frère",   labelTarget:"brother", emoji:"🧒" },
+  { id:"sister",  categoryId:"family", labelFr:"sœur",    labelTarget:"sister",  emoji:"👱‍♀️" },
+  { id:"grandma", categoryId:"family", labelFr:"mamie",   labelTarget:"grandma", emoji:"👵" },
+  { id:"grandpa", categoryId:"family", labelFr:"papi",    labelTarget:"grandpa", emoji:"👴" },
+  { id:"family",  categoryId:"family", labelFr:"famille", labelTarget:"family",  emoji:"👨‍👩‍👧" },
+
+  // Body
+  { id:"head",  categoryId:"body", labelFr:"tête",    labelTarget:"head",  emoji:"😀" },
+  { id:"hand",  categoryId:"body", labelFr:"main",    labelTarget:"hand",  emoji:"✋" },
+  { id:"foot",  categoryId:"body", labelFr:"pied",    labelTarget:"foot",  emoji:"🦶" },
+  { id:"eye",   categoryId:"body", labelFr:"œil",     labelTarget:"eye",   emoji:"👁️" },
+  { id:"ear",   categoryId:"body", labelFr:"oreille", labelTarget:"ear",   emoji:"👂" },
+  { id:"nose",  categoryId:"body", labelFr:"nez",     labelTarget:"nose",  emoji:"👃" },
+  { id:"mouth", categoryId:"body", labelFr:"bouche",  labelTarget:"mouth", emoji:"👄" },
+  { id:"hair",  categoryId:"body", labelFr:"cheveux", labelTarget:"hair",  emoji:"💇" },
+  { id:"arm",   categoryId:"body", labelFr:"bras",    labelTarget:"arm",   emoji:"💪" },
+  { id:"leg",   categoryId:"body", labelFr:"jambe",   labelTarget:"leg",   emoji:"🦵" },
+
+  // Clothes
+  { id:"shirt",  categoryId:"clothes", labelFr:"t-shirt",     labelTarget:"shirt",  emoji:"👕" },
+  { id:"pants",  categoryId:"clothes", labelFr:"pantalon",    labelTarget:"pants",  emoji:"👖" },
+  { id:"shoes",  categoryId:"clothes", labelFr:"chaussures",  labelTarget:"shoes",  emoji:"👟" },
+  { id:"hat",    categoryId:"clothes", labelFr:"chapeau",     labelTarget:"hat",    emoji:"🎩" },
+  { id:"dress",  categoryId:"clothes", labelFr:"robe",        labelTarget:"dress",  emoji:"👗" },
+  { id:"socks",  categoryId:"clothes", labelFr:"chaussettes", labelTarget:"socks",  emoji:"🧦" },
+  { id:"coat",   categoryId:"clothes", labelFr:"manteau",     labelTarget:"coat",   emoji:"🧥" },
+  { id:"gloves", categoryId:"clothes", labelFr:"gants",       labelTarget:"gloves", emoji:"🧤" },
+  { id:"scarf",  categoryId:"clothes", labelFr:"écharpe",     labelTarget:"scarf",  emoji:"🧣" },
+  { id:"bag",    categoryId:"clothes", labelFr:"sac",         labelTarget:"bag",    emoji:"👜" },
+
+  // Actions
+  { id:"run",   categoryId:"actions", labelFr:"courir",  labelTarget:"run",   emoji:"🏃" },
+  { id:"jump",  categoryId:"actions", labelFr:"sauter",  labelTarget:"jump",  emoji:"🤸" },
+  { id:"eat",   categoryId:"actions", labelFr:"manger",  labelTarget:"eat",   emoji:"😋" },
+  { id:"sleep", categoryId:"actions", labelFr:"dormir",  labelTarget:"sleep", emoji:"😴" },
+  { id:"swim",  categoryId:"actions", labelFr:"nager",   labelTarget:"swim",  emoji:"🏊" },
+  { id:"sing",  categoryId:"actions", labelFr:"chanter", labelTarget:"sing",  emoji:"🎤" },
+  { id:"dance", categoryId:"actions", labelFr:"danser",  labelTarget:"dance", emoji:"💃" },
+  { id:"read",  categoryId:"actions", labelFr:"lire",    labelTarget:"read",  emoji:"📖" },
+  { id:"walk",  categoryId:"actions", labelFr:"marcher", labelTarget:"walk",  emoji:"🚶" },
+  { id:"play",  categoryId:"actions", labelFr:"jouer",   labelTarget:"play",  emoji:"🎮" },
+
+  // House
+  { id:"bed",     categoryId:"house", labelFr:"lit",       labelTarget:"bed",     emoji:"🛏️" },
+  { id:"chair",   categoryId:"house", labelFr:"chaise",    labelTarget:"chair",   emoji:"🪑" },
+  { id:"door",    categoryId:"house", labelFr:"porte",     labelTarget:"door",    emoji:"🚪" },
+  { id:"window",  categoryId:"house", labelFr:"fenêtre",   labelTarget:"window",  emoji:"🪟" },
+  { id:"kitchen", categoryId:"house", labelFr:"cuisine",   labelTarget:"kitchen", emoji:"🍳" },
+  { id:"sofa",    categoryId:"house", labelFr:"canapé",    labelTarget:"sofa",    emoji:"🛋️" },
+  { id:"lamp",    categoryId:"house", labelFr:"lampe",     labelTarget:"lamp",    emoji:"💡" },
+  { id:"bath",    categoryId:"house", labelFr:"baignoire", labelTarget:"bath",    emoji:"🛁" },
+  { id:"key",     categoryId:"house", labelFr:"clé",       labelTarget:"key",     emoji:"🔑" },
+  { id:"mirror",  categoryId:"house", labelFr:"miroir",    labelTarget:"mirror",  emoji:"🪞" },
+
+  // Nature
+  { id:"sun",     categoryId:"nature", labelFr:"soleil",      labelTarget:"sun",     emoji:"☀️" },
+  { id:"moon",    categoryId:"nature", labelFr:"lune",        labelTarget:"moon",    emoji:"🌙" },
+  { id:"star",    categoryId:"nature", labelFr:"étoile",      labelTarget:"star",    emoji:"⭐" },
+  { id:"rain",    categoryId:"nature", labelFr:"pluie",       labelTarget:"rain",    emoji:"🌧️" },
+  { id:"cloud",   categoryId:"nature", labelFr:"nuage",       labelTarget:"cloud",   emoji:"☁️" },
+  { id:"tree",    categoryId:"nature", labelFr:"arbre",       labelTarget:"tree",    emoji:"🌳" },
+  { id:"flower",  categoryId:"nature", labelFr:"fleur",       labelTarget:"flower",  emoji:"🌷" },
+  { id:"snow",    categoryId:"nature", labelFr:"neige",       labelTarget:"snow",    emoji:"❄️" },
+  { id:"wind",    categoryId:"nature", labelFr:"vent",        labelTarget:"wind",    emoji:"🌬️" },
+  { id:"rainbow", categoryId:"nature", labelFr:"arc-en-ciel", labelTarget:"rainbow", emoji:"🌈" },
+
+  // Toys
+  { id:"ball",    categoryId:"toys", labelFr:"ballon",            labelTarget:"ball",    emoji:"⚽" },
+  { id:"doll",    categoryId:"toys", labelFr:"poupée",            labelTarget:"doll",    emoji:"🪆" },
+  { id:"car",     categoryId:"toys", labelFr:"voiture",           labelTarget:"car",     emoji:"🚗" },
+  { id:"bike",    categoryId:"toys", labelFr:"vélo",              labelTarget:"bike",    emoji:"🚲" },
+  { id:"kite",    categoryId:"toys", labelFr:"cerf-volant",       labelTarget:"kite",    emoji:"🪁" },
+  { id:"book",    categoryId:"toys", labelFr:"livre",             labelTarget:"book",    emoji:"📚" },
+  { id:"drum",    categoryId:"toys", labelFr:"tambour",           labelTarget:"drum",    emoji:"🥁" },
+  { id:"robot",   categoryId:"toys", labelFr:"robot",             labelTarget:"robot",   emoji:"🤖" },
+  { id:"balloon", categoryId:"toys", labelFr:"ballon gonflable",  labelTarget:"balloon", emoji:"🎈" },
+  { id:"puzzle",  categoryId:"toys", labelFr:"puzzle",            labelTarget:"puzzle",  emoji:"🧩" }
+];
+
+const PROFILES = [
+  { id: "child1", label: "Child 1", emoji: "🦊" },
+  { id: "child2", label: "Child 2", emoji: "🦁" }
+];
+
+const TARGET_CORRECT = 5;
+
+/* =========================================================
+   STATE
+========================================================= */
+const state = {
+  screen: "primer",
+  profileId: "child1",
+  params: {}
+};
+
+/* =========================================================
+   SPEECH SYNTHESIS (TTS)
+========================================================= */
+let englishVoice = null;
+let ttsReady = false;
+
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length > 0) {
+    englishVoice =
+      voices.find(v => v.lang === "en-US" && /Samantha|Karen|Daniel|enhanced|premium/i.test(v.name)) ||
+      voices.find(v => v.lang === "en-US") ||
+      voices.find(v => v.lang && v.lang.startsWith("en")) ||
+      null;
+  }
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function primeTts() {
+  if (ttsReady) return;
+  try {
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0; u.rate = 1;
+    window.speechSynthesis.speak(u);
+    ttsReady = true;
+  } catch (_) {}
+}
+
+function speak(text, opts) {
+  opts = opts || {};
+  if (!("speechSynthesis" in window) || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = opts.lang || "en-US";
+    u.rate = opts.rate != null ? opts.rate : 0.85;
+    u.pitch = opts.pitch != null ? opts.pitch : 1.1;
+    if (englishVoice && u.lang.startsWith("en")) u.voice = englishVoice;
+    window.speechSynthesis.speak(u);
+  } catch (_) {}
+}
+
+function speakSequence(parts) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  parts.forEach(part => {
+    const u = new SpeechSynthesisUtterance(part.text);
+    u.lang = part.lang || "en-US";
+    u.rate = part.rate != null ? part.rate : 0.85;
+    u.pitch = 1.1;
+    if (englishVoice && u.lang.startsWith("en")) u.voice = englishVoice;
+    window.speechSynthesis.speak(u);
+  });
+}
+
+function stopSpeaking() {
+  try { window.speechSynthesis.cancel(); } catch (_) {}
+}
+
+/* =========================================================
+   SPEECH RECOGNITION (asks for mic, listens to the kid)
+========================================================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognitionSupported = !!SR;
+let currentRecognition = null;
+let micDeniedPermanently = false;
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const m = [];
+  for (let i = 0; i <= b.length; i++) m[i] = [i];
+  for (let j = 0; j <= a.length; j++) m[0][j] = j;
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      if (b[i - 1] === a[j - 1]) m[i][j] = m[i - 1][j - 1];
+      else m[i][j] = Math.min(m[i - 1][j - 1] + 1, m[i][j - 1] + 1, m[i - 1][j] + 1);
+    }
+  }
+  return m[b.length][a.length];
+}
+
+const STOP_WORDS = new Set([
+  "a","an","the","is","it","this","that","to","and","or","i","you","we","they",
+  "my","your","said","says","say","please","mister","mrs","ok","okay","hey","hi"
+]);
+
+// Homophones / common kid mispronunciations
+const ACCEPTED_VARIANTS = {
+  one: ["won"],
+  two: ["too", "to", "tu"],
+  four: ["for", "fore"],
+  ate: ["eight"],
+  eight: ["ate"],
+  red: ["read"],
+  blue: ["blew"],
+  pear: ["pair"],
+  hair: ["hare"],
+  sun: ["son"],
+  bear: ["bare"],
+  see: ["sea"],
+  i: ["eye"],
+  eye: ["i"],
+  hi: ["high"],
+  knight: ["night"],
+  night: ["knight"],
+  rose: ["rows"]
+};
+
+function matchSpoken(heard, target) {
+  if (!heard || !target) return false;
+  const t = String(target).toLowerCase().trim();
+  const raw = String(heard).toLowerCase().trim();
+
+  if (raw === t) return true;
+
+  const cleaned = raw.replace(/[^a-zà-ÿ\s']/gi, " ").replace(/\s+/g, " ").trim();
+  if (cleaned === t) return true;
+
+  const words = cleaned.split(/\s+/).filter(w => w && !STOP_WORDS.has(w));
+  if (words.length === 0) return false;
+
+  const acceptedExtras = ACCEPTED_VARIANTS[t] || [];
+
+  const tol = t.length <= 3 ? 0 : t.length <= 5 ? 1 : 2;
+
+  for (const w of words) {
+    if (w === t) return true;
+    if (acceptedExtras.includes(w)) return true;
+    // Prefix / suffix when lengths are close (e.g., "doggy" / "dog")
+    if (t.length >= 4 && (w.startsWith(t) || w.endsWith(t)) && Math.abs(w.length - t.length) <= 2) return true;
+    if (t.length >= 4 && (t.startsWith(w) || t.endsWith(w)) && Math.abs(w.length - t.length) <= 2) return true;
+    if (levenshtein(w, t) <= tol) return true;
+  }
+  return false;
+}
+
+function listenForWord(targetWord) {
+  return new Promise(resolve => {
+    if (!recognitionSupported) {
+      resolve({ ok: false, reason: "unsupported" });
+      return;
+    }
+    if (micDeniedPermanently) {
+      resolve({ ok: false, reason: "not-allowed" });
+      return;
+    }
+
+    stopSpeaking();
+
+    let r;
+    try {
+      r = new SR();
+    } catch (_) {
+      resolve({ ok: false, reason: "init-failed" });
+      return;
+    }
+    r.lang = "en-US";
+    r.continuous = false;
+    r.interimResults = false;
+    r.maxAlternatives = 5;
+    currentRecognition = r;
+
+    let finished = false;
+    let safetyTimer = null;
+
+    const finish = (data) => {
+      if (finished) return;
+      finished = true;
+      if (safetyTimer) clearTimeout(safetyTimer);
+      try { r.abort(); } catch (_) {}
+      currentRecognition = null;
+      resolve(data);
+    };
+
+    r.onresult = (event) => {
+      const alts = [];
+      try {
+        const res = event.results[0];
+        for (let i = 0; i < res.length; i++) alts.push(String(res[i].transcript || "").trim());
+      } catch (_) {}
+      const heard = alts[0] || "";
+      const matched = alts.some(a => matchSpoken(a, targetWord));
+      finish({ ok: true, heard, alternatives: alts, matched });
+    };
+
+    r.onerror = (e) => {
+      const err = (e && e.error) || "error";
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        micDeniedPermanently = true;
+      }
+      finish({ ok: false, reason: err });
+    };
+
+    r.onend = () => {
+      if (!finished) finish({ ok: false, reason: "no-speech" });
+    };
+
+    try {
+      r.start();
+    } catch (_) {
+      finish({ ok: false, reason: "start-failed" });
+      return;
+    }
+
+    safetyTimer = setTimeout(() => finish({ ok: false, reason: "timeout" }), 8000);
+  });
+}
+
+/* =========================================================
+   STORAGE (artifact storage OR localStorage fallback)
+========================================================= */
+const hasArtifactStorage =
+  typeof window !== "undefined" &&
+  window.storage &&
+  typeof window.storage.get === "function";
+
+const KEY_ACTIVE = "mimi:active_profile";
+const KEY_PROG = pid => "mimi:progress:" + pid;
+
+function emptyProgress(profileId) {
+  return {
+    profileId,
+    wordsViewed: [], correctAnswers: 0, totalAnswers: 0,
+    wordsPracticedOral: [], categoriesPlayed: [],
+    streak: 0, lastPlayedDate: null, totalSessions: 0
+  };
+}
+
+async function safeGet(key) {
+  if (hasArtifactStorage) {
+    try { return await window.storage.get(key); } catch (_) { return null; }
+  }
+  try {
+    const v = localStorage.getItem(key);
+    return v != null ? { value: v } : null;
+  } catch (_) { return null; }
+}
+async function safeSet(key, value) {
+  if (hasArtifactStorage) {
+    try { return await window.storage.set(key, value); } catch (_) { return null; }
+  }
+  try { localStorage.setItem(key, value); return { value }; }
+  catch (_) { return null; }
+}
+
+async function loadActiveProfile() { const r = await safeGet(KEY_ACTIVE); return r ? r.value : null; }
+async function saveActiveProfile(pid) { await safeSet(KEY_ACTIVE, pid); }
+async function loadProgress(profileId) {
+  const r = await safeGet(KEY_PROG(profileId));
+  if (!r) return emptyProgress(profileId);
+  try { return Object.assign(emptyProgress(profileId), JSON.parse(r.value)); }
+  catch (_) { return emptyProgress(profileId); }
+}
+async function saveProgress(p) { await safeSet(KEY_PROG(p.profileId), JSON.stringify(p)); }
+
+function todayKey() { return new Date().toISOString().slice(0, 10); }
+function yesterdayKey() { const d = new Date(); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); }
+function unique(arr) { return Array.from(new Set(arr)); }
+
+function bumpStreak(p) {
+  const t = todayKey();
+  if (p.lastPlayedDate !== t) {
+    if (p.lastPlayedDate === yesterdayKey()) p.streak += 1;
+    else p.streak = 1;
+    p.lastPlayedDate = t;
+    p.totalSessions += 1;
+  }
+}
+
+async function recordAnswer(profileId, itemId, correct, categoryId) {
+  const p = await loadProgress(profileId);
+  p.totalAnswers += 1;
+  if (correct) p.correctAnswers += 1;
+  p.wordsViewed = unique([...p.wordsViewed, itemId]);
+  p.categoriesPlayed = unique([...p.categoriesPlayed, categoryId]);
+  bumpStreak(p);
+  await saveProgress(p);
+}
+async function recordOralPractice(profileId, itemId, categoryId) {
+  const p = await loadProgress(profileId);
+  p.wordsPracticedOral = unique([...p.wordsPracticedOral, itemId]);
+  p.wordsViewed = unique([...p.wordsViewed, itemId]);
+  p.categoriesPlayed = unique([...p.categoriesPlayed, categoryId]);
+  bumpStreak(p);
+  await saveProgress(p);
+}
+async function resetProgress(profileId) { await saveProgress(emptyProgress(profileId)); }
+
+/* =========================================================
+   UTILS
+========================================================= */
+function shuffle(arr) {
+  const c = arr.slice();
+  for (let i = c.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [c[i], c[j]] = [c[j], c[i]];
+  }
+  return c;
+}
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function pickExcept(arr, excludeIds) {
+  const f = arr.filter(x => !excludeIds.includes(x.id));
+  return f.length === 0 ? null : pick(f);
+}
+function itemsByCategory(catId) { return ITEMS.filter(i => i.categoryId === catId); }
+function getCategory(catId) { return CATEGORIES.find(c => c.id === catId); }
+
+function buildQuestion(items, numChoices, avoidIds) {
+  let candidates = items.filter(i => !avoidIds.includes(i.id));
+  if (candidates.length === 0) candidates = items;
+  const target = pick(candidates);
+  const distractors = shuffle(items.filter(i => i.id !== target.id)).slice(0, numChoices - 1);
+  return { target, choices: shuffle([target, ...distractors]) };
+}
+
+function missionPrompt(categoryId, item) {
+  const w = item.labelTarget;
+  const V = {
+    animals: [`Feed the ${w}.`, `Find the ${w}.`, `Where is the ${w}?`],
+    colors:  [`Find the ${w} one.`, `Show me ${w}.`, `Tap ${w}.`],
+    food:    [`Give the ${w} to Mimi.`, `Find the ${w}.`, `Bring the ${w}.`],
+    numbers: [`Tap the number ${w}.`, `Show me ${w}.`, `Find ${w}.`],
+    family:  [`Where is ${w}?`, `Find ${w}.`, `Show me ${w}.`],
+    body:    [`Show me your ${w}.`, `Touch your ${w}.`, `Where is the ${w}?`],
+    clothes: [`Find the ${w}.`, `Show me the ${w}.`, `Where is the ${w}?`],
+    actions: [`Show me ${w}!`, `Which one is ${w}?`, `Let's ${w}!`],
+    house:   [`Find the ${w}.`, `Where is the ${w}?`, `Show me the ${w}.`],
+    nature:  [`Find the ${w}.`, `Look at the ${w}.`, `Where is the ${w}?`],
+    toys:    [`Give Mimi the ${w}.`, `Find the ${w}.`, `Bring the ${w}.`]
+  };
+  return pick(V[categoryId] || [`Find the ${w}.`]);
+}
+
+function softBackground(color) {
+  return `color-mix(in srgb, ${color}, white 70%)`;
+}
+
+/* =========================================================
+   DOM HELPERS
+========================================================= */
+function el(tag, attrs, children) {
+  attrs = attrs || {};
+  children = children || [];
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    const v = attrs[k];
+    if (k === "className") e.className = v;
+    else if (k === "style") Object.assign(e.style, v);
+    else if (k === "onClick") e.addEventListener("click", v);
+    else if (k.startsWith("on") && typeof v === "function") e.addEventListener(k.slice(2).toLowerCase(), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of [].concat(children)) {
+    if (c == null || c === false) continue;
+    if (typeof c === "string" || typeof c === "number") e.appendChild(document.createTextNode(c));
+    else e.appendChild(c);
+  }
+  return e;
+}
+
+function clearApp() {
+  const root = document.getElementById("app");
+  root.innerHTML = "";
+  return root;
+}
+
+function topbar(title, onBack) {
+  return el("div", { className: "topbar" }, [
+    onBack
+      ? el("button", { className: "back-btn", onClick: onBack }, "‹ Back")
+      : el("div", { className: "topbar-spacer" }),
+    el("div", { className: "topbar-title" }, title),
+    el("div", { className: "topbar-spacer" })
+  ]);
+}
+
+function progressBadge(current, total, label) {
+  const dots = el("div", { className: "progress-dots" });
+  for (let i = 0; i < total; i++) {
+    dots.appendChild(el("div", { className: "progress-dot" + (i < current ? " filled" : "") }));
+  }
+  return el("div", { className: "progress-badge" }, [
+    label ? el("div", { className: "progress-label" }, label) : null,
+    dots,
+    el("div", { className: "progress-count" }, current + " / " + total)
+  ]);
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+function navigate(screen, params) {
+  stopSpeaking();
+  if (currentRecognition) { try { currentRecognition.abort(); } catch (_) {} }
+  state.screen = screen;
+  state.params = params || {};
+  render();
+}
+
+function render() {
+  const root = clearApp();
+  switch (state.screen) {
+    case "primer":     renderPrimer(root); break;
+    case "home":       renderHome(root); break;
+    case "category":   renderCategory(root); break;
+    case "listen-tap": renderListenTap(root); break;
+    case "repeat":     renderRepeat(root); break;
+    case "mission":    renderMission(root); break;
+    case "result":     renderResult(root); break;
+    case "parent":     renderParent(root); break;
+  }
+}
+
+/* =========================================================
+   PRIMER
+========================================================= */
+function renderPrimer(root) {
+  root.appendChild(el("div", { className: "primer-overlay" }, [
+    el("div", { className: "primer-emoji" }, "🐹"),
+    el("div", { className: "primer-title" }, "Mimi English Quest"),
+    el("div", { className: "primer-sub" }, "Tap the button to turn on the sound."),
+    el("button", {
+      className: "btn btn-primary",
+      style: { maxWidth: "260px" },
+      onClick: () => { primeTts(); speak("Welcome to Mimi English Quest!"); navigate("home"); }
+    }, [
+      el("span", { className: "btn-emoji" }, "🔊"),
+      el("span", {}, "Turn on Sound")
+    ]),
+    el("div", { className: "silent-warning" },
+      "⚠️ iPhone: turn off Silent Mode (side switch) and raise the volume.")
+  ]));
+}
+
+/* =========================================================
+   HOME
+========================================================= */
+function renderHome(root) {
+  const screen = el("div", { className: "screen" });
+
+  screen.appendChild(el("div", { className: "home-header" }, [
+    el("div", { className: "home-title-small" }, "MIMI"),
+    el("div", { className: "home-title-big" }, "English Quest"),
+    el("div", { className: "home-mimi" }, "🐹")
+  ]));
+
+  screen.appendChild(el("div", { className: "section-label" }, "Choose your profile"));
+
+  const profilesRow = el("div", { className: "profiles" });
+  PROFILES.forEach(p => {
+    const active = p.id === state.profileId;
+    profilesRow.appendChild(el("button", {
+      className: "profile-card" + (active ? " active" : ""),
+      onClick: async () => {
+        state.profileId = p.id;
+        await saveActiveProfile(p.id);
+        speak("Hi! " + p.label + ".");
+        render();
+      }
+    }, [
+      el("div", { className: "profile-emoji" }, p.emoji),
+      el("div", { className: "profile-label" }, p.label),
+      active ? el("div", { className: "profile-check" }, "✓") : null
+    ]));
+  });
+  screen.appendChild(profilesRow);
+
+  const actions = el("div", { className: "home-actions" });
+
+  actions.appendChild(el("button", {
+    className: "btn btn-primary",
+    onClick: () => { speak("Let's play!"); navigate("category"); }
+  }, [
+    el("span", { className: "btn-emoji" }, "▶️"),
+    el("span", {}, "Start")
+  ]));
+
+  // Parent mode long-press
+  const fill = el("div", { className: "parent-btn-fill" });
+  const hint = el("div", { className: "parent-btn-hint" }, "Hold 3 seconds");
+  const parentBtn = el("button", { className: "parent-btn" }, [
+    el("div", { className: "parent-btn-icon" }, "👨‍👩‍👧"),
+    el("div", { className: "parent-btn-text" }, [
+      el("div", { className: "parent-btn-title" }, "Parent Mode"),
+      hint
+    ]),
+    fill
+  ]);
+
+  let pressTimer = null, pressStart = 0, rafId = null;
+  const HOLD = 3000;
+
+  const startPress = (e) => {
+    if (e.cancelable) e.preventDefault();
+    pressStart = Date.now();
+    hint.textContent = "Keep holding…";
+    const tick = () => {
+      const pct = Math.min(100, ((Date.now() - pressStart) / HOLD) * 100);
+      fill.style.width = pct + "%";
+      if (pct < 100) rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    pressTimer = setTimeout(() => {
+      fill.style.width = "0%";
+      hint.textContent = "Hold 3 seconds";
+      navigate("parent");
+    }, HOLD);
+  };
+  const cancelPress = () => {
+    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    fill.style.width = "0%";
+    hint.textContent = "Hold 3 seconds";
+  };
+
+  parentBtn.addEventListener("pointerdown", startPress);
+  parentBtn.addEventListener("pointerup", cancelPress);
+  parentBtn.addEventListener("pointercancel", cancelPress);
+  parentBtn.addEventListener("pointerleave", cancelPress);
+
+  actions.appendChild(parentBtn);
+  screen.appendChild(actions);
+  root.appendChild(screen);
+}
+
+/* =========================================================
+   CATEGORY (11 cards, 2-column grid)
+========================================================= */
+function renderCategory(root) {
+  const screen = el("div", { className: "screen" });
+  screen.appendChild(topbar("Choose a World", () => navigate("home")));
+
+  setTimeout(() => speak("Choose a world!"), 250);
+
+  const grid = el("div", { className: "category-grid" });
+  CATEGORIES.forEach((cat, idx) => {
+    const isLastSolo = (idx === CATEGORIES.length - 1) && (CATEGORIES.length % 2 === 1);
+    grid.appendChild(el("button", {
+      className: "category-card" + (isLastSolo ? " span2" : ""),
+      style: { background: cat.color },
+      onClick: () => {
+        speak(cat.labelTarget);
+        setTimeout(() => navigate("listen-tap", { categoryId: cat.id }), 650);
+      }
+    }, [
+      el("div", { className: "category-icon" }, cat.emoji),
+      el("div", { className: "category-target" }, cat.labelTarget),
+      el("div", { className: "category-fr" }, cat.labelFr)
+    ]));
+  });
+  screen.appendChild(grid);
+  root.appendChild(screen);
+}
+
+/* =========================================================
+   LISTEN & TAP (no word labels under choices)
+========================================================= */
+function renderListenTap(root) {
+  const catId = state.params.categoryId;
+  const cat = getCategory(catId);
+  const items = itemsByCategory(catId);
+  const game = state.params.game || { correct: 0, attempts: 0, recent: [], question: null };
+
+  if (!game.question) game.question = buildQuestion(items, 4, game.recent);
+  state.params.game = game;
+
+  const screen = el("div", { className: "screen", style: { background: softBackground(cat.color) } });
+  screen.appendChild(topbar("Listen & Tap", () => navigate("category")));
+  screen.appendChild(progressBadge(game.correct, TARGET_CORRECT, "Score"));
+
+  screen.appendChild(el("button", {
+    className: "prompt-card",
+    onClick: () => speak("Find the " + game.question.target.labelTarget + ".")
+  }, [
+    el("div", { className: "prompt-emoji" }, "🔊"),
+    el("div", { className: "prompt-text" }, "Find the " + game.question.target.labelTarget),
+    el("div", { className: "prompt-hint" }, "Tap to listen again")
+  ]));
+
+  const grid = el("div", { className: "choices-grid" });
+  game.question.choices.forEach(item => {
+    const card = el("button", { className: "choice-card" }, [
+      el("div", { className: "choice-emoji" }, item.emoji)
+    ]);
+    card.addEventListener("click", async () => {
+      if (card.classList.contains("disabled")) return;
+      const correct = item.id === game.question.target.id;
+      game.attempts += 1;
+
+      if (correct) {
+        card.classList.add("correct");
+        [...grid.children].forEach(c => c.classList.add("disabled"));
+        speak("Yes! " + game.question.target.labelTarget + "!");
+        await recordAnswer(state.profileId, game.question.target.id, true, catId);
+        game.correct += 1;
+        setTimeout(() => {
+          if (game.correct >= TARGET_CORRECT) {
+            navigate("result", { categoryId: catId, score: game.correct, total: game.attempts, nextGame: "repeat" });
+          } else {
+            game.recent = [...game.recent, game.question.target.id].slice(-3);
+            game.question = null;
+            navigate("listen-tap", { categoryId: catId, game });
+          }
+        }, 1300);
+      } else {
+        card.classList.add("wrong");
+        speak("Try again.");
+        await recordAnswer(state.profileId, game.question.target.id, false, catId);
+        setTimeout(() => card.classList.remove("wrong"), 800);
+      }
+    });
+    grid.appendChild(card);
+  });
+  screen.appendChild(grid);
+  root.appendChild(screen);
+
+  setTimeout(() => speak("Find the " + game.question.target.labelTarget + "."), 350);
+}
+
+/* =========================================================
+   REPEAT AFTER ME (with real speech recognition)
+========================================================= */
+function renderRepeat(root) {
+  const catId = state.params.categoryId;
+  const cat = getCategory(catId);
+  const items = itemsByCategory(catId);
+  const game = state.params.game || { practiced: 0, seen: [], current: null };
+
+  if (!game.current) {
+    const next = pickExcept(items, game.seen);
+    if (!next) {
+      navigate("result", { categoryId: catId, score: game.practiced, total: game.practiced, nextGame: "mission" });
+      return;
+    }
+    game.current = next;
+    game.seen = [...game.seen, next.id];
+  }
+  state.params.game = game;
+
+  const screen = el("div", { className: "screen", style: { background: softBackground(cat.color) } });
+  screen.appendChild(topbar("Repeat After Me", () => navigate("category")));
+  screen.appendChild(progressBadge(game.practiced, TARGET_CORRECT, "Words practiced"));
+
+  const emojiCard = el("div", { className: "repeat-emoji-card" }, [
+    el("div", { className: "repeat-emoji" }, game.current.emoji)
+  ]);
+  const statusEl = el("div", { className: "repeat-status" });
+
+  screen.appendChild(el("div", { className: "repeat-center" }, [
+    emojiCard,
+    el("div", { className: "repeat-word" }, game.current.labelTarget),
+    el("div", { className: "repeat-translation" }, game.current.labelFr),
+    statusEl
+  ]));
+
+  const actions = el("div", { className: "actions-stack" });
+  screen.appendChild(actions);
+  root.appendChild(screen);
+
+  const sayPrompt = () => speakSequence([
+    { text: "Say:", lang: "en-US" },
+    { text: game.current.labelTarget, lang: "en-US" }
+  ]);
+
+  const advance = async () => {
+    await recordOralPractice(state.profileId, game.current.id, catId);
+    game.practiced += 1;
+    setTimeout(() => {
+      if (game.practiced >= TARGET_CORRECT || game.seen.length >= items.length) {
+        navigate("result", { categoryId: catId, score: game.practiced, total: game.practiced, nextGame: "mission" });
+      } else {
+        game.current = null;
+        navigate("repeat", { categoryId: catId, game });
+      }
+    }, 1300);
+  };
+
+  const setStatus = (text, kind) => {
+    statusEl.textContent = text || "";
+    statusEl.className = "repeat-status" + (kind ? " " + kind : "");
+  };
+
+  const renderActions = (mode) => {
+    actions.innerHTML = "";
+
+    const listenAgainBtn = el("button", {
+      className: "btn btn-soft",
+      onClick: () => { setStatus(""); emojiCard.classList.remove("wrong","correct"); sayPrompt(); }
+    }, [
+      el("span", { className: "btn-emoji" }, "🔊"),
+      el("span", {}, "Listen again")
+    ]);
+
+    const fallbackBtn = el("button", {
+      className: "btn btn-success",
+      onClick: () => {
+        emojiCard.classList.add("correct");
+        speak("Great speaking!");
+        setStatus("✓ Counted as practiced", "success");
+        advance();
+      }
+    }, [
+      el("span", { className: "btn-emoji" }, "✋"),
+      el("span", {}, "I said it")
+    ]);
+
+    if (!recognitionSupported || micDeniedPermanently) {
+      actions.appendChild(listenAgainBtn);
+      actions.appendChild(fallbackBtn);
+      if (!recognitionSupported) setStatus("Microphone not available on this device.", "warn");
+      else if (micDeniedPermanently) setStatus("Microphone blocked — use the button below.", "warn");
+      return;
+    }
+
+    if (mode === "retry") {
+      actions.appendChild(listenAgainBtn);
+    }
+
+    const micBtn = el("button", { className: "btn btn-success" }, [
+      el("span", { className: "btn-emoji" }, "🎤"),
+      el("span", { className: "mic-label" }, mode === "retry" ? "Try again" : `Say "${game.current.labelTarget}"`)
+    ]);
+    micBtn.addEventListener("click", async () => {
+      micBtn.disabled = true;
+      micBtn.classList.add("btn-listening");
+      micBtn.querySelector(".btn-emoji").textContent = "🎙️";
+      micBtn.querySelector(".mic-label").textContent = "Listening…";
+      emojiCard.classList.remove("wrong","correct");
+      setStatus("🎙️ Listening… speak now!", "listening");
+
+      const r = await listenForWord(game.current.labelTarget);
+
+      micBtn.disabled = false;
+      micBtn.classList.remove("btn-listening");
+      micBtn.querySelector(".btn-emoji").textContent = "🎤";
+
+      if (r.ok && r.matched) {
+        emojiCard.classList.add("correct");
+        setStatus(`✓ Yes! I heard "${r.heard}"`, "success");
+        speak("Great speaking! " + game.current.labelTarget + "!");
+        advance();
+      } else if (r.ok && !r.matched) {
+        emojiCard.classList.add("wrong");
+        setStatus(`Hmm, I heard "${r.heard}". Try again!`, "warn");
+        speak("Try again.");
+        renderActions("retry");
+        // also let parent advance if they want
+        actions.appendChild(el("button", {
+          className: "btn btn-soft",
+          onClick: () => { emojiCard.classList.add("correct"); setStatus("✓ Counted as practiced", "success"); advance(); }
+        }, [
+          el("span", { className: "btn-emoji" }, "👉"),
+          el("span", {}, "Move on")
+        ]));
+      } else if (r.reason === "not-allowed" || r.reason === "service-not-allowed") {
+        micDeniedPermanently = true;
+        setStatus("Microphone blocked — use the button below.", "warn");
+        renderActions();
+      } else if (r.reason === "no-speech" || r.reason === "timeout") {
+        setStatus("I didn't hear anything. Try again!", "warn");
+        renderActions("retry");
+      } else {
+        setStatus("Microphone issue — tap the button below instead.", "warn");
+        renderActions("retry");
+        actions.appendChild(el("button", {
+          className: "btn btn-soft",
+          onClick: () => { emojiCard.classList.add("correct"); setStatus("✓ Counted as practiced", "success"); advance(); }
+        }, [
+          el("span", { className: "btn-emoji" }, "✋"),
+          el("span", {}, "I said it")
+        ]));
+      }
+    });
+
+    if (mode !== "retry") actions.appendChild(listenAgainBtn);
+    actions.appendChild(micBtn);
+  };
+
+  renderActions();
+  setTimeout(sayPrompt, 400);
+}
+
+/* =========================================================
+   MINI MISSION (no labels)
+========================================================= */
+function renderMission(root) {
+  const catId = state.params.categoryId;
+  const cat = getCategory(catId);
+  const items = itemsByCategory(catId);
+  const game = state.params.game || { correct: 0, attempts: 0, recent: [], question: null, prompt: "" };
+
+  if (!game.question) {
+    game.question = buildQuestion(items, 3, game.recent);
+    game.prompt = missionPrompt(catId, game.question.target);
+  }
+  state.params.game = game;
+
+  const screen = el("div", { className: "screen", style: { background: softBackground(cat.color) } });
+  screen.appendChild(topbar("Mini Mission", () => navigate("category")));
+  screen.appendChild(progressBadge(game.correct, TARGET_CORRECT, "Missions"));
+
+  screen.appendChild(el("div", { className: "mission-mimi" }, [
+    el("div", { className: "mission-mimi-emoji" }, "🐹"),
+    el("div", { className: "mission-mimi-label" }, "Mimi")
+  ]));
+
+  screen.appendChild(el("button", {
+    className: "prompt-card accent",
+    onClick: () => speak(game.prompt)
+  }, [
+    el("div", { className: "prompt-emoji" }, "🔊"),
+    el("div", { className: "prompt-text" }, game.prompt),
+    el("div", { className: "prompt-hint" }, "Tap to listen again")
+  ]));
+
+  const row = el("div", { className: "choices-row" });
+  game.question.choices.forEach(item => {
+    const card = el("button", { className: "choice-card" }, [
+      el("div", { className: "choice-emoji" }, item.emoji)
+    ]);
+    card.addEventListener("click", async () => {
+      if (card.classList.contains("disabled")) return;
+      const correct = item.id === game.question.target.id;
+      game.attempts += 1;
+      if (correct) {
+        card.classList.add("correct");
+        [...row.children].forEach(c => c.classList.add("disabled"));
+        speak("Awesome! " + game.question.target.labelTarget + "!");
+        await recordAnswer(state.profileId, game.question.target.id, true, catId);
+        game.correct += 1;
+        setTimeout(() => {
+          if (game.correct >= TARGET_CORRECT) {
+            navigate("result", { categoryId: catId, score: game.correct, total: game.attempts, nextGame: null });
+          } else {
+            game.recent = [...game.recent, game.question.target.id].slice(-3);
+            game.question = null;
+            navigate("mission", { categoryId: catId, game });
+          }
+        }, 1400);
+      } else {
+        card.classList.add("wrong");
+        speak("Try again.");
+        await recordAnswer(state.profileId, game.question.target.id, false, catId);
+        setTimeout(() => card.classList.remove("wrong"), 800);
+      }
+    });
+    row.appendChild(card);
+  });
+  screen.appendChild(row);
+  root.appendChild(screen);
+
+  setTimeout(() => speak(game.prompt), 400);
+}
+
+/* =========================================================
+   RESULT
+========================================================= */
+function renderResult(root) {
+  const p = state.params;
+  const screen = el("div", { className: "screen" });
+
+  screen.appendChild(el("div", { className: "result-center" }, [
+    el("div", { className: "result-star" }, "🌟"),
+    el("div", { className: "result-title" }, "Great job!"),
+    el("div", { className: "result-card" }, [
+      el("div", { className: "result-number" }, String(p.score)),
+      el("div", { className: "result-label" }, "correct answers"),
+      (p.total > 0 && p.total !== p.score)
+        ? el("div", { className: "result-sub" }, "in " + p.total + " tries")
+        : null
+    ])
+  ]));
+
+  const actions = el("div", { className: "actions-stack" });
+  if (p.nextGame) {
+    const L = { repeat: { e: "🎤", t: "Repeat After Me" }, mission: { e: "🎯", t: "Mini Mission" } };
+    const n = L[p.nextGame];
+    actions.appendChild(el("button", {
+      className: "btn btn-primary",
+      onClick: () => navigate(p.nextGame, { categoryId: p.categoryId })
+    }, [
+      el("span", { className: "btn-emoji" }, n.e),
+      el("span", {}, "Next: " + n.t)
+    ]));
+  }
+  actions.appendChild(el("button", {
+    className: "btn btn-accent", onClick: () => navigate("category")
+  }, [el("span", { className: "btn-emoji" }, "🌍"), el("span", {}, "Another world")]));
+  actions.appendChild(el("button", {
+    className: "btn btn-soft", onClick: () => navigate("home")
+  }, [el("span", { className: "btn-emoji" }, "🏠"), el("span", {}, "Home")]));
+  screen.appendChild(actions);
+  root.appendChild(screen);
+
+  setTimeout(() => speak("Great job! Well done!"), 300);
+}
+
+/* =========================================================
+   PARENT MODE
+========================================================= */
+async function renderParent(root) {
+  const screen = el("div", { className: "screen" });
+  screen.appendChild(topbar("Parent Mode", () => navigate("home")));
+  root.appendChild(screen);
+
+  const p = await loadProgress(state.profileId);
+  const prof = PROFILES.find(x => x.id === state.profileId);
+  const accuracy = p.totalAnswers > 0 ? Math.round((p.correctAnswers / p.totalAnswers) * 100) : 0;
+
+  screen.appendChild(el("div", { className: "parent-profile" }, [
+    el("div", { className: "parent-profile-emoji" }, prof.emoji),
+    el("div", { className: "parent-profile-label" }, prof.label)
+  ]));
+
+  const statCard = (emoji, value, label, color) => el("div", {
+    className: "stat-card", style: { borderLeftColor: color }
+  }, [
+    el("div", { className: "stat-emoji" }, emoji),
+    el("div", { className: "stat-value" }, String(value)),
+    el("div", { className: "stat-label" }, label)
+  ]);
+
+  screen.appendChild(el("div", { className: "stats-grid" }, [
+    statCard("👀", p.wordsViewed.length, "Words seen", "#7C3AED"),
+    statCard("🎤", p.wordsPracticedOral.length, "Words spoken", "#F59E0B"),
+    statCard("✅", p.correctAnswers, "Correct", "#10B981"),
+    statCard("🎯", accuracy + "%", "Accuracy", "#F59E0B"),
+    statCard("📅", p.totalSessions, "Sessions", "#7C3AED"),
+    statCard("🔥", p.streak + (p.streak === 1 ? " day" : " days"), "Streak", "#EF4444")
+  ]));
+
+  screen.appendChild(el("div", { className: "section-h" }, "Worlds explored"));
+  const catList = el("div");
+  CATEGORIES.forEach(cat => {
+    const played = p.categoriesPlayed.includes(cat.id);
+    const seenInCat = ITEMS.filter(i => i.categoryId === cat.id && p.wordsViewed.includes(i.id)).length;
+    const totalInCat = ITEMS.filter(i => i.categoryId === cat.id).length;
+    catList.appendChild(el("div", {
+      className: "category-row",
+      style: { background: `color-mix(in srgb, ${cat.color}, white ${played ? "40%" : "80%"})` }
+    }, [
+      el("div", { className: "category-row-emoji" }, cat.emoji),
+      el("div", { className: "category-row-text" }, [
+        el("div", { className: "category-row-name" }, cat.labelTarget),
+        el("div", { className: "category-row-stats" }, seenInCat + " / " + totalInCat + " words seen")
+      ]),
+      el("div", { className: "category-row-status" + (played ? "" : " empty") }, played ? "✓" : "–")
+    ]));
+  });
+  screen.appendChild(catList);
+
+  screen.appendChild(el("div", { className: "section-h", style: { marginTop: "14px" } }, "Notes for parents"));
+  const notes = [
+    "🔊 No sound on iPhone? Turn off Silent Mode (side switch) and raise the volume.",
+    "🎤 In “Repeat After Me” the app uses real speech recognition. The first time, allow microphone access. If recognition keeps failing for your child's voice, use the “Move on” button — it still counts.",
+    "💾 All progress stays on this device. Nothing is sent anywhere.",
+    "🎯 Aim for short sessions (5–10 minutes). Repetition is what makes it stick."
+  ];
+  const info = el("div", { className: "info-card" });
+  notes.forEach(t => info.appendChild(el("p", { className: "info-text" }, t)));
+  screen.appendChild(info);
+
+  screen.appendChild(el("button", {
+    className: "btn btn-soft", style: { marginTop: "8px" },
+    onClick: () => {
+      if (confirm("Reset all progress for " + prof.label + "? This cannot be undone.")) {
+        resetProgress(state.profileId).then(() => render());
+      }
+    }
+  }, [el("span", { className: "btn-emoji" }, "🗑️"), el("span", {}, "Reset progress")]));
+}
+
+/* =========================================================
+   BOOT
+========================================================= */
+(async function boot() {
+  const active = await loadActiveProfile();
+  if (active === "child1" || active === "child2") state.profileId = active;
+  render();
+})();
+</script>
+</body>
+</html>
